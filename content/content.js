@@ -13,6 +13,7 @@
   let selectorActive = false;
   let hoveredElement = null;
   let hoveredOutline = "";
+  let selectedElementInfo = null;
 
   const cssEscape = value => String(value).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
 
@@ -140,10 +141,10 @@
         .hint{font-size:11px;color:#929cbd;margin-top:8px}.close{background:transparent;font-size:18px;padding:2px 7px;border:0}.status{padding:8px 10px;border-radius:9px;background:#1b2340;color:#c8d2ff;margin:10px 0;min-height:34px;overflow-wrap:anywhere}
         .selected{font-size:11px;color:#c4b5fd;background:#201d3d;padding:8px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}.section{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9da8c7;margin:14px 0 6px}
         .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.presets button{padding:10px 4px}.presets button.active{border-color:#a78bfa;background:#3b2c70;box-shadow:0 0 0 1px #a78bfa}.field{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:10px 0}.field label{color:#c5cce2}.field output{font-size:11px;color:#c4b5fd;min-width:48px;text-align:right}.field input[type=range]{grid-column:1/-1;width:100%;accent-color:#9b83ff}.field input[type=color]{width:42px;height:30px;border:0;background:transparent}.safety{font-size:11px;color:#a7f3d0;background:#123329;border:1px solid #225944;border-radius:9px;padding:9px;margin:12px 0}.tabs{display:flex;gap:6px;border-bottom:1px solid #343b5c;padding-bottom:9px}.tabs button{flex:1}.tabs button.active{background:#49358a;border-color:#9b83ff}
-        .hidden{display:none!important}
+        .hidden{display:none!important}.ai-prompt{min-height:150px;margin-top:8px}.ai-note{font-size:11px;color:#a7f3d0;margin:8px 0}
       </style>
       <section class="panel">
-        <header><div class="brand"><span class="mark">N</span><span>NKK Website Design Studio <small style="display:block;color:#aab3d0;font-weight:400">Version 0.4 · Live customization</small></span></div><button class="close" id="close" title="Close">×</button></header>
+        <header><div class="brand"><span class="mark">N</span><span>NKK Website Design Studio <small style="display:block;color:#aab3d0;font-weight:400">Version 0.5 · AI-assisted workflow</small></span></div><button class="close" id="close" title="Close">×</button></header>
         <main>
           <p>Modernize website controls while keeping original page content intact.</p>
           <div class="tabs"><button class="active" data-tab="design">✦ Design</button><button data-tab="elements">⌖ Elements</button><button data-tab="css">{ } CSS</button></div>
@@ -166,7 +167,7 @@
           <section id="cssPanel" class="hidden">
             <div class="section">Custom CSS editor</div>
             <textarea id="css" spellcheck="false" placeholder="/* Your custom CSS */\n.selector {\n  border-radius: 12px;\n}"></textarea>
-            <div class="row"><button class="primary" id="applyCss">Apply CSS</button><button id="copy">Copy CSS</button></div>
+            <div class="row"><button class="primary" id="applyCss">Apply CSS</button><button id="copy">Copy CSS</button></div>\n            <div class="section">AI design assistant</div>\n            <p>Prepare a design brief using this page and your selected element. ChatGPT will help write the CSS; you review it before applying.</p>\n            <button id="preparePrompt">✦ Prepare AI design prompt</button>\n            <textarea class="ai-prompt" id="promptOutput" placeholder="Your design prompt will appear here..." spellcheck="false"></textarea>\n            <div class="row"><button id="copyPrompt">Copy prompt</button><button class="primary" id="openChatGPT">Open ChatGPT</button></div>\n            <div class="ai-note">No API key or extra AI billing. Uses your normal signed-in ChatGPT session.</div>
           </section>
           <div class="status" id="status">Ready · Choose a preset to preview its settings.</div>
           <div class="hint">Changes are saved locally for this page. Reset removes this page's saved design.</div>
@@ -230,6 +231,42 @@
       $("status").textContent = "Saved design removed for this page.";
     };
     $("applyCss").onclick = async () => { await applyCss($("css").value); $("status").textContent = "Custom CSS applied and saved."; };
+    $("preparePrompt").onclick = () => {
+      const selected = selectedElementInfo || { selector: "No element selected. Suggest suitable navigation/interface selectors after inspecting the page structure.", tag: "not selected", classes: "not available" };
+      const currentCss = $("css").value.trim() || "No custom CSS currently entered.";
+      const prompt = [
+        "Act as an expert front-end UI designer and CSS engineer.",
+        "I want to modernize the interface of this existing website using CSS only.",
+        "",
+        "PAGE TITLE: " + document.title,
+        "PAGE URL: " + location.href,
+        "SELECTED ELEMENT: " + selected.tag,
+        "SELECTED SELECTOR: " + selected.selector,
+        "SELECTED CLASSES: " + selected.classes,
+        "CURRENT CUSTOM CSS: " + currentCss,
+        "",
+        "DESIGN REQUIREMENTS:",
+        "- Create a polished, modern, responsive design that fits the existing website.",
+        "- Prefer improving navigation, toolbars, controls, spacing, borders, shadows and visual hierarchy.",
+        "- Do not rewrite, hide, replace, translate or alter the original page text, article content, images, photographs, illustrations or editorial columns.",
+        "- This is especially important for newspaper/e-paper pages: preserve every original Telugu headline, paragraph, image and column exactly.",
+        "- Avoid broad selectors such as body *, article * or img that could damage the source content.",
+        "- Scope CSS narrowly to the selected element and its interface controls.",
+        "- Return only a clearly explained CSS code block, with comments and no JavaScript or HTML.",
+        "- Do not claim you inspected the live page unless I provide a screenshot or its DOM details.",
+        "",
+        "Please propose a safe CSS improvement for the selected element. Explain briefly what it changes."
+      ].join("\\n");
+      $("promptOutput").value = prompt;
+      $("status").textContent = "AI design prompt prepared. Copy it, then paste into ChatGPT.";
+    };
+    $("copyPrompt").onclick = async () => {
+      const value = $("promptOutput").value;
+      if (!value) { $("status").textContent = "Prepare the prompt first."; return; }
+      try { await navigator.clipboard.writeText(value); $("status").textContent = "AI design prompt copied."; }
+      catch { $("promptOutput").focus(); $("promptOutput").select(); $("status").textContent = "Prompt selected. Press Ctrl+C to copy."; }
+    };
+    $("openChatGPT").onclick = () => chrome.tabs.create({ url: "https://chatgpt.com/" });
     $("copy").onclick = async () => {
       try { await navigator.clipboard.writeText($("css").value); $("status").textContent = "CSS copied."; }
       catch { $("status").textContent = "Clipboard unavailable. Select and copy the CSS manually."; }
