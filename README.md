@@ -1,37 +1,30 @@
 # NKK Chat Companion
 
-A local-first Chrome/Edge Manifest V3 productivity companion for ChatGPT and the web.
+Local-first Chrome and Edge Manifest V3 companion for ChatGPT productivity and website customization.
 
-## Current build: 0.1.0 — Foundation
+## Current build: 0.2.0 — Website Designer improvements
 
-### Included
-- Popup with quick access to the page designer, dashboard and ChatGPT.
-- On-demand website CSS editor injected into the active page.
-- Element selector that inserts a CSS selector into the editor.
-- Per-page CSS persistence using `chrome.storage.local`.
-- Dashboard with projects, reusable instruction profiles, website styles and project handoff briefs.
-- JSON export/import for local companion data.
-- LearnMitra, Programming and English starter instruction profiles.
+### Features
+- Extension popup and dashboard.
+- On-demand website CSS editor with apply, undo, reset and copy.
+- Hover-to-highlight element picker; click to insert a CSS selector.
+- Escape cancels element selection.
+- Per-page styles saved locally, with enable/disable and delete controls in the dashboard.
+- Projects, reusable instruction profiles and project handoff briefs.
+- JSON export/import.
 
-### Install locally
-1. Download or clone this repository.
+### Install
+1. Download and extract this repository.
 2. Open `edge://extensions` or `chrome://extensions`.
-3. Enable **Developer mode**.
-4. Choose **Load unpacked**.
-5. Select the repository folder.
+3. Enable Developer mode and choose **Load unpacked**.
+4. Select the extracted repository folder.
 
-### Important boundaries
-- The extension does not bypass ChatGPT Go usage limits or model context limits.
-- It does not use private ChatGPT endpoints, scrape account credentials, or impersonate an API.
-- Instruction profiles are currently copied into the clipboard for use in ChatGPT; automatic prompt insertion is a later, compatibility-sensitive feature.
-- Website CSS changes are local to the browser and can break page layouts. Use Reset to clear the preview.
+### Notes
+- This build has been syntax-checked; test it in Chrome/Edge before relying on it.
+- The editor changes page presentation using CSS. It does not edit the website's server-side source.
+- Saved styles are keyed by origin and pathname. Query parameters are intentionally excluded.
+- The extension does not bypass ChatGPT usage limits or model context limits.
+- It does not collect ChatGPT credentials or call private ChatGPT endpoints.
+- Instruction profiles are copied for use in ChatGPT; automatic prompt injection is not included.
 
-### Roadmap
-- 0.2.0: conversation metadata, bookmarks, tags, folders and safer bulk actions.
-- 0.3.0: long-chat handoff improvements, searchable project library and templates.
-- 0.4.0: richer dashboard, settings, theme controls and website editor presets.
-- 0.5.0: AI-assisted CSS generation workflow with user-approved integration options.
-- 0.6.0: import/export improvements, backup scheduling and GitHub release update flow.
-
-## Privacy
-All extension data is stored locally in the browser. No external analytics or remote server is included in this foundation build.
+All data is stored locally in browser extension storage.
