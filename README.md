@@ -2,7 +2,7 @@
 
 Local-first Chrome and Edge Manifest V3 companion for ChatGPT productivity and website customization.
 
-## Current build: 0.7.0 — Theme Manager
+## Current build: 0.8.0 — Theme Manager
 
 ### Features
 - Website Design Studio with Modern, Minimal and Soft presets.
@@ -12,7 +12,14 @@ Local-first Chrome and Edge Manifest V3 companion for ChatGPT productivity and w
 - Preview a theme temporarily for eight seconds before applying.
 - Apply a theme to the active website and assign it to that site origin for future pages.
 - Element picker, custom CSS editor, AI prompt handoff, Chat Library, projects and JSON backup.
-- GitHub version checker and validation workflow.
+- GitHub version checker, downloadable PowerShell updater for personal Edge installs, and validation workflow.
+- CSS safety checks block risky external imports/resources and malformed CSS before applying.
+
+## Updating your personal Edge installation from GitHub
+
+The popup checks the GitHub manifest and provides the latest ZIP plus `tools/update-edge.ps1`. Download the PowerShell updater, run it, select the existing unpacked extension folder (the folder containing `manifest.json`), and let it create a timestamped backup and copy the newest GitHub files. Finally open `edge://extensions` and click **Reload** on NKK Chat Companion. The updater does not touch browser-local extension storage, so saved themes and settings remain in Edge.
+
+This is a personal Developer Mode update workflow. An unpacked extension cannot silently overwrite its own files. Fully automatic background updates require a signed CRX and a supported external installation/update URL, or publishing through Edge Add-ons.
 
 ## Install
 1. Download and extract this repository.
