@@ -48,8 +48,14 @@ function downloadJson(data,filename){
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href);
 }
 async function applyThemeToActiveSite(theme,preview){
- const tabs=await chrome.tabs.query({active:true,currentWindow:true});const tab=tabs[0];
- if(!tab||!tab.id||!/^https?:/.test(tab.url||"")){alert("Open a normal website tab first. Browser internal pages cannot be styled.");return;}
+ const remembered=await chrome.storage.local.get("lastWebsiteTabId");
+ let tab=null;
+ if(remembered.lastWebsiteTabId){try{tab=await chrome.tabs.get(remembered.lastWebsiteTabId);}catch{}}
+ if(!tab||!/^https?:/.test(tab.url||"")){
+  const candidates=await chrome.tabs.query({currentWindow:true});
+  tab=candidates.filter(item=>/^https?:/.test(item.url||"")).sort((a,b)=>(b.lastAccessed||0)-(a.lastAccessed||0))[0]||null;
+ }
+ if(!tab||!tab.id){alert("Open a normal website tab first. Browser internal pages cannot be styled.");return;}
  try{
   const message={type:preview?"NKK_PREVIEW_THEME":"NKK_APPLY_THEME",css:theme.css};
   try{await chrome.tabs.sendMessage(tab.id,message);}
