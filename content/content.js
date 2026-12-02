@@ -14,6 +14,7 @@
   let hoveredElement = null;
   let hoveredOutline = "";
   let selectedElementInfo = null;
+  let previewTimer = null;
 
   const cssEscape = value => String(value).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
 
@@ -69,6 +70,11 @@
   async function restoreSavedStyle() {
     const data = await chrome.storage.local.get(storageKey);
     const saved = data[storageKey]?.[pageKey];
+    if (!saved) {
+      const assignedId = data.siteThemeAssignments?.[location.origin];
+      const assignedTheme = (data.websiteThemes || []).find(theme => theme.id === assignedId);
+      if (assignedTheme?.css) { appliedCss = assignedTheme.css; styleEnabled = true; ensureStyle().textContent = assignedTheme.css; return; }
+    }
     if (saved?.enabled !== false && saved?.css) {
       appliedCss = saved.css;
       styleEnabled = true;
@@ -321,6 +327,13 @@
 
   chrome.runtime.onMessage.addListener(message => {
     if (message?.type === "NKK_OPEN_DESIGNER") createPanel();
+    if (message?.type === "NKK_APPLY_THEME" && typeof message.css === "string") applyCss(message.css).then(() => setStatus("Theme applied and saved for this page."));
+    if (message?.type === "NKK_PREVIEW_THEME" && typeof message.css === "string") {
+      if (previewTimer) clearTimeout(previewTimer);
+      ensureStyle().textContent = message.css;
+      setStatus("Temporary theme preview. It will restore in 8 seconds.");
+      previewTimer = setTimeout(() => { ensureStyle().textContent = styleEnabled ? appliedCss : ""; setStatus("Theme preview ended."); }, 8000);
+    }
   });
 
   restoreSavedStyle();
