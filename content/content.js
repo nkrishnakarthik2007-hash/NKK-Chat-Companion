@@ -8,6 +8,7 @@
   const pageKey = location.origin + location.pathname;
   let styleNode = null;
   let appliedCss = "";
+  let styleEnabled = true;
   let undoStack = [];
   let selectorActive = false;
   let hoveredElement = null;
@@ -49,6 +50,7 @@
   async function persist(css, enabled = true) {
     const data = await chrome.storage.local.get(storageKey);
     const all = data[storageKey] || {};
+    styleEnabled = enabled;
     all[pageKey] = { css, enabled, title: document.title, updatedAt: Date.now() };
     await chrome.storage.local.set({ [storageKey]: all });
   }
@@ -68,9 +70,12 @@
     const saved = data[storageKey]?.[pageKey];
     if (saved?.enabled !== false && saved?.css) {
       appliedCss = saved.css;
+      styleEnabled = true;
       ensureStyle().textContent = saved.css;
     } else if (saved?.enabled === false) {
       appliedCss = saved.css || "";
+      styleEnabled = false;
+      ensureStyle().textContent = "";
     }
   }
 
@@ -150,7 +155,7 @@
             <div class="field"><label for="radius">Corner radius</label><output id="radiusOut">14 px</output><input id="radius" type="range" min="4" max="24" value="14"></div>
             <div class="field"><label for="spacing">Toolbar spacing</label><output id="spacingOut">12 px</output><input id="spacing" type="range" min="4" max="24" value="12"></div>
             <div class="safety">✓ Content protection: presets target navigation and interface controls only. Newspaper text, images and article columns are not targeted.</div>
-            <div class="row"><button class="primary" id="applyPreset">Apply design</button><button id="undoPreset">Undo</button><button id="resetPreset">Reset</button></div>
+            <div class="row"><button class="primary" id="applyPreset">Apply design</button><button id="undoPreset">Undo</button><button id="toggleSavedStyle">Disable style</button><button id="resetPreset">Reset</button></div>
           </section>
           <section id="elements" class="hidden">
             <div class="section">Element picker</div>
@@ -205,9 +210,18 @@
       await persist(appliedCss, true);
       $("status").textContent = "Previous design restored.";
     };
+    $("toggleSavedStyle").onclick = async () => {
+      styleEnabled = !styleEnabled;
+      ensureStyle().textContent = styleEnabled ? appliedCss : "";
+      await persist(appliedCss, styleEnabled);
+      $("toggleSavedStyle").textContent = styleEnabled ? "Disable style" : "Enable style";
+      $("status").textContent = styleEnabled ? "Saved style enabled." : "Saved style disabled.";
+    };
     $("resetPreset").onclick = async () => {
       ensureStyle().textContent = "";
       appliedCss = "";
+      styleEnabled = true;
+      $("toggleSavedStyle").textContent = "Disable style";
       $("css").value = "";
       const data = await chrome.storage.local.get(storageKey);
       const all = data[storageKey] || {};
