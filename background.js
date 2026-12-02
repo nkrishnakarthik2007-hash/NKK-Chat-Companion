@@ -33,3 +33,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   })();
   return true;
 });
+
+async function rememberWebsiteTab(tabId) {
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab?.url && /^https?:/.test(tab.url)) {
+      await chrome.storage.local.set({ lastWebsiteTabId: tabId });
+    }
+  } catch {}
+}
+
+chrome.tabs.onActivated.addListener(({ tabId }) => {
+  rememberWebsiteTab(tabId);
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url && /^https?:/.test(changeInfo.url)) {
+    chrome.storage.local.set({ lastWebsiteTabId: tabId });
+  } else if (tab?.url && /^https?:/.test(tab.url) && changeInfo.status === "complete") {
+    chrome.storage.local.set({ lastWebsiteTabId: tabId });
+  }
+});
