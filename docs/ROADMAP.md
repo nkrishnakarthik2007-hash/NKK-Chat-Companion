@@ -36,13 +36,16 @@
 - Element picker and custom CSS editor retained.
 - Apply, undo, reset and per-page persistence retained.
 
-## Next
-### 0.5.0 — AI-assisted workflows
-- Prepare context-aware design prompts from selected elements.
-- User-visible ChatGPT workflow with manual copy/open fallback.
-- No unofficial API-key or subscription bypass.
+### 0.5.0 — AI-assisted Design Workflow
+- Build a design prompt from page title, URL, selected element and current CSS.
+- Explicit content-preservation instructions for newspaper/e-paper pages.
+- Copy prompt and open normal ChatGPT session.
+- User reviews and manually applies generated CSS.
+- No private endpoints, credential collection or subscription bypass.
 
+## Next
 ### 0.6.0 — Reliability and releases
 - Data migration and backup validation.
 - Automated manifest and JavaScript checks.
 - GitHub release notifications and update instructions.
+- Browser testing across Chrome and Edge.
