@@ -6,7 +6,7 @@
 - Never claim to bypass ChatGPT subscription, usage or context limits.
 - Never collect ChatGPT credentials or use private endpoints.
 - Keep website edits user-triggered, visible and reversible.
-- On newspaper pages, preserve original Telugu text, photos, illustrations and editorial columns.
+- On newspaper pages, preserve original Telugu text, photos, illustrations and editorial columns when using built-in presets.
 
 ## Completed
 ### 0.1.0 — Foundation
@@ -29,12 +29,14 @@
 - Folder deletion safely moves saved links to General.
 - JSON backup includes chat library and folders.
 
-## Next
-### 0.4.0 — Website design studio
-- CSS preset library and page-specific profiles.
-- Visual controls for spacing, typography, colours, borders and layout.
-- Eenadu e-paper preset that modernizes surrounding navigation while preserving newspaper content.
+### 0.4.0 — Website Design Studio
+- Modern, Minimal and Soft built-in presets.
+- Visual accent-colour, corner-radius and toolbar-spacing controls.
+- Presets scoped to common navigation and toolbar controls.
+- Element picker and custom CSS editor retained.
+- Apply, undo, reset and per-page persistence retained.
 
+## Next
 ### 0.5.0 — AI-assisted workflows
 - Prepare context-aware design prompts from selected elements.
 - User-visible ChatGPT workflow with manual copy/open fallback.
