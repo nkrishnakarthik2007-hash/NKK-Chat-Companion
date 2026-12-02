@@ -1,6 +1,7 @@
 const send = async message => chrome.runtime.sendMessage(message);
 const repoRaw = "https://raw.githubusercontent.com/nkrishnakarthik2007-hash/NKK-Chat-Companion/main/manifest.json";
 const repoZip = "https://github.com/nkrishnakarthik2007-hash/NKK-Chat-Companion/archive/refs/heads/main.zip";
+const updaterUrl = "https://raw.githubusercontent.com/nkrishnakarthik2007-hash/NKK-Chat-Companion/main/tools/update-edge.ps1";
 const status = document.getElementById("updateStatus");
 const updateButton = document.getElementById("checkUpdates");
 function compareVersions(a,b){
@@ -23,7 +24,8 @@ updateButton.addEventListener("click",async()=>{
       const strong=document.createElement("strong");strong.textContent="Update available: v"+remote.version;
       const detail=document.createElement("span");detail.textContent=" Installed: v"+installed+". Download the ZIP and reload the unpacked extension.";
       const link=document.createElement("a");link.href=repoZip;link.textContent="Download latest ZIP";link.target="_blank";link.rel="noopener";
-      status.append(strong,detail,link);
+      const updater=document.createElement("a");updater.href=updaterUrl;updater.textContent="Download Edge updater (.ps1)";updater.target="_blank";updater.rel="noopener";
+      status.append(strong,detail,document.createElement("br"),link,document.createTextNode(" · "),updater,document.createTextNode(" · Run updater, select your extension folder, then reload it in Edge."));
     }else if(comparison===0){status.textContent="You're up to date · v"+installed;}
     else{status.textContent="Your local build (v"+installed+") is newer than the repository manifest (v"+remote.version+").";}
   }catch(error){status.textContent="Could not check GitHub right now. Check your internet connection or open the repository manually.";}
