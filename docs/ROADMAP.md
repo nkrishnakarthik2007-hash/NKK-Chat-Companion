@@ -16,15 +16,16 @@
 - 0.5.0 — AI-assisted prompt builder with user-reviewed manual CSS handoff.
 - 0.6.0 — GitHub manifest version checker, update notice, ZIP download link and validation workflow.
 - 0.7.0 — Theme Manager with built-in themes, custom theme CRUD, import/export, temporary preview and per-origin theme assignment.
+- 0.8.0 — GitHub-based Edge updater for personal unpacked installs with timestamped backup, CSS safety checks and version validation.
 
 ## Next milestones
-### 0.8.0 — Quality and compatibility
+### 0.9.0 — Quality and compatibility
 - DOM-aware selector improvements.
 - Better support for dynamic pages and single-page applications.
 - Automated tests for theme storage, import validation and assignment.
 - Chrome and Edge manual test checklist.
 
-### 0.9.0 — Release packaging
+### 1.0.0 — Release packaging
 - GitHub release assets and changelog.
 - Versioned ZIP packaging.
 - Documented upgrade and rollback procedure.
