@@ -69,6 +69,8 @@
     if (saved?.enabled !== false && saved?.css) {
       appliedCss = saved.css;
       ensureStyle().textContent = saved.css;
+    } else if (saved?.enabled === false) {
+      appliedCss = saved.css || "";
     }
   }
 
@@ -76,6 +78,45 @@
     if (hoveredElement && hoveredElement.isConnected) hoveredElement.style.outline = hoveredOutline;
     hoveredElement = null;
     hoveredOutline = "";
+  }
+
+  const presets = {
+    modern: { label: "Modern", bg: "#171b31", accent: "#8b5cf6", radius: 14, spacing: 12 },
+    minimal: { label: "Minimal", bg: "#f4f6fb", accent: "#475569", radius: 7, spacing: 8 },
+    soft: { label: "Soft", bg: "#202b3b", accent: "#38bdf8", radius: 20, spacing: 16 }
+  };
+
+  function presetCss(name, accent, radius, spacing) {
+    const p = presets[name] || presets.modern;
+    const a = accent || p.accent;
+    const r = Number(radius ?? p.radius);
+    const s = Number(spacing ?? p.spacing);
+    // Deliberately style interface/navigation controls only; newspaper article text and images are untouched.
+    return `/* NKK Website Design Studio — ${p.label} preset
+   Safe scope: navigation and interface controls only.
+   Original article text, images and page columns are not targeted. */
+:is(nav,[role="navigation"],.navbar,.navigation,.toolbar) {
+  background: ${p.bg} !important;
+  border-color: ${a} !important;
+  border-radius: ${r}px !important;
+  padding: ${Math.max(4, Math.round(s / 2))}px !important;
+  box-shadow: 0 8px 24px rgba(15,23,42,.12) !important;
+}
+:is(nav,[role="navigation"],.navbar,.navigation,.toolbar) :is(button,a,[role="button"],select) {
+  border-radius: ${Math.max(5, r - 3)}px !important;
+  border-color: ${a} !important;
+  transition: background-color .18s ease, box-shadow .18s ease !important;
+}
+:is(nav,[role="navigation"],.navbar,.navigation,.toolbar) :is(button,[role="button"]) {
+  padding: ${Math.max(6, Math.round(s * .7))}px ${s}px !important;
+}
+:is(nav,[role="navigation"],.navbar,.navigation,.toolbar) :is(button:hover,a:hover,[role="button"]:hover) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, ${a} 28%, transparent) !important;
+}
+:is(nav,[role="navigation"],.navbar,.navigation,.toolbar) :is(button[aria-current="page"],.active,[aria-selected="true"]) {
+  outline: 2px solid ${a} !important;
+  outline-offset: 1px !important;
+}`;
   }
 
   function createPanel() {
@@ -86,41 +127,85 @@
     const shadow = host.attachShadow({ mode: "open" });
     shadow.innerHTML = `
       <style>
-        *{box-sizing:border-box}.panel{width:370px;max-height:calc(100vh - 36px);overflow:auto;background:#101426;color:#eef1ff;border:1px solid #343b5c;border-radius:18px;box-shadow:0 20px 70px #0008;font:13px/1.45 Inter,Segoe UI,Arial,sans-serif}
-        header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(120deg,#25234b,#171d38);font-weight:700;position:sticky;top:0}
+        *{box-sizing:border-box}.panel{width:390px;max-height:calc(100vh - 36px);overflow:auto;background:#101426;color:#eef1ff;border:1px solid #343b5c;border-radius:18px;box-shadow:0 20px 70px #0008;font:13px/1.45 Inter,Segoe UI,Arial,sans-serif}
+        header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(120deg,#25234b,#171d38);font-weight:700;position:sticky;top:0;z-index:2}
         .brand{display:flex;align-items:center;gap:9px}.mark{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#a78bfa,#4f46e5);display:grid;place-items:center;font-weight:900}
         button{border:1px solid #343b5c;border-radius:10px;padding:9px 11px;background:#292f4c;color:#fff;cursor:pointer;font-weight:600}button.primary{background:linear-gradient(110deg,#8b5cf6,#4f46e5);border-color:#7c64e8}button:hover{filter:brightness(1.12)}
-        main{padding:14px}p{margin:0 0 10px;color:#b8c0dc}.row{display:flex;gap:7px;margin:10px 0;flex-wrap:wrap}textarea{width:100%;min-height:145px;resize:vertical;border:1px solid #343b5c;border-radius:11px;background:#0b1020;color:#f5f6ff;padding:11px;font:12px/1.5 ui-monospace,Consolas,monospace;outline:none}textarea:focus{border-color:#9b83ff}
+        main{padding:14px}p{margin:0 0 10px;color:#b8c0dc}.row{display:flex;gap:7px;margin:10px 0;flex-wrap:wrap}textarea{width:100%;min-height:125px;resize:vertical;border:1px solid #343b5c;border-radius:11px;background:#0b1020;color:#f5f6ff;padding:11px;font:12px/1.5 ui-monospace,Consolas,monospace;outline:none}textarea:focus,input:focus,select:focus{border-color:#9b83ff}
         .hint{font-size:11px;color:#929cbd;margin-top:8px}.close{background:transparent;font-size:18px;padding:2px 7px;border:0}.status{padding:8px 10px;border-radius:9px;background:#1b2340;color:#c8d2ff;margin:10px 0;min-height:34px;overflow-wrap:anywhere}
         .selected{font-size:11px;color:#c4b5fd;background:#201d3d;padding:8px;border-radius:8px;margin:8px 0;overflow-wrap:anywhere}.section{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9da8c7;margin:14px 0 6px}
+        .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.presets button{padding:10px 4px}.presets button.active{border-color:#a78bfa;background:#3b2c70;box-shadow:0 0 0 1px #a78bfa}.field{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:10px 0}.field label{color:#c5cce2}.field output{font-size:11px;color:#c4b5fd;min-width:48px;text-align:right}.field input[type=range]{grid-column:1/-1;width:100%;accent-color:#9b83ff}.field input[type=color]{width:42px;height:30px;border:0;background:transparent}.safety{font-size:11px;color:#a7f3d0;background:#123329;border:1px solid #225944;border-radius:9px;padding:9px;margin:12px 0}.tabs{display:flex;gap:6px;border-bottom:1px solid #343b5c;padding-bottom:9px}.tabs button{flex:1}.tabs button.active{background:#49358a;border-color:#9b83ff}
+        .hidden{display:none!important}
       </style>
       <section class="panel">
-        <header><div class="brand"><span class="mark">N</span><span>NKK Web Designer <small style="display:block;color:#aab3d0;font-weight:400">Live page customization</small></span></div><button class="close" id="close" title="Close">×</button></header>
+        <header><div class="brand"><span class="mark">N</span><span>NKK Website Design Studio <small style="display:block;color:#aab3d0;font-weight:400">Version 0.4 · Live customization</small></span></div><button class="close" id="close" title="Close">×</button></header>
         <main>
-          <p>Change the website around its original content. Your edits stay local to this browser.</p>
-          <div class="section">CSS editor</div>
-          <textarea id="css" spellcheck="false" placeholder="/* Select an element, then style it */\n.your-selector {\n  border-radius: 12px;\n}"></textarea>
-          <div class="row"><button class="primary" id="apply">Apply</button><button id="undo">Undo</button><button id="reset">Reset saved style</button></div>
-          <div class="row"><button id="select">⌖ Select element</button><button id="copy">Copy CSS</button><button id="toggle">Disable style</button></div>
-          <div class="selected" id="selected">No element selected yet.</div>
-          <div class="status" id="status">Ready · Select an element or paste CSS.</div>
-          <div class="hint">Press Escape to cancel element selection. Reset removes the saved style for this page.</div>
+          <p>Modernize website controls while keeping original page content intact.</p>
+          <div class="tabs"><button class="active" data-tab="design">✦ Design</button><button data-tab="elements">⌖ Elements</button><button data-tab="css">{ } CSS</button></div>
+          <section id="design">
+            <div class="section">Design presets</div>
+            <div class="presets"><button data-preset="modern" class="active">✧<br>Modern</button><button data-preset="minimal">▱<br>Minimal</button><button data-preset="soft">◌<br>Soft</button></div>
+            <div class="section">Accent colour</div>
+            <div class="field"><label for="accent">Choose accent</label><input id="accent" type="color" value="#8b5cf6"></div>
+            <div class="field"><label for="radius">Corner radius</label><output id="radiusOut">14 px</output><input id="radius" type="range" min="4" max="24" value="14"></div>
+            <div class="field"><label for="spacing">Toolbar spacing</label><output id="spacingOut">12 px</output><input id="spacing" type="range" min="4" max="24" value="12"></div>
+            <div class="safety">✓ Content protection: presets target navigation and interface controls only. Newspaper text, images and article columns are not targeted.</div>
+            <div class="row"><button class="primary" id="applyPreset">Apply design</button><button id="undoPreset">Undo</button><button id="resetPreset">Reset</button></div>
+          </section>
+          <section id="elements" class="hidden">
+            <div class="section">Element picker</div>
+            <p>Choose an element on the page. Its CSS selector will be added to the editor.</p>
+            <button id="select">⌖ Select element on page</button>
+            <div class="selected" id="selected">No element selected yet.</div>
+          </section>
+          <section id="cssPanel" class="hidden">
+            <div class="section">Custom CSS editor</div>
+            <textarea id="css" spellcheck="false" placeholder="/* Your custom CSS */\n.selector {\n  border-radius: 12px;\n}"></textarea>
+            <div class="row"><button class="primary" id="applyCss">Apply CSS</button><button id="copy">Copy CSS</button></div>
+          </section>
+          <div class="status" id="status">Ready · Choose a preset to preview its settings.</div>
+          <div class="hint">Changes are saved locally for this page. Reset removes this page's saved design.</div>
         </main>
       </section>`;
     document.documentElement.appendChild(host);
 
     const $ = id => shadow.getElementById(id);
-    $("css").value = appliedCss;
-    $("apply").onclick = async () => { await applyCss($("css").value); $("status").textContent = "Changes applied and saved."; $("toggle").textContent = "Disable style"; };
-    $("undo").onclick = async () => {
+    let selectedPreset = "modern";
+    const controls = () => ({ accent: $("accent").value, radius: Number($("radius").value), spacing: Number($("spacing").value) });
+    const updateOutputs = () => { $("radiusOut").textContent = $("radius").value + " px"; $("spacingOut").textContent = $("spacing").value + " px"; };
+    const selectPreset = name => {
+      selectedPreset = name;
+      const p = presets[name];
+      $("accent").value = p.accent;
+      $("radius").value = p.radius;
+      $("spacing").value = p.spacing;
+      shadow.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
+      updateOutputs();
+    };
+    shadow.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => selectPreset(b.dataset.preset));
+    shadow.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+      shadow.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("active", x === b));
+      $("design").classList.toggle("hidden", b.dataset.tab !== "design");
+      $("elements").classList.toggle("hidden", b.dataset.tab !== "elements");
+      $("cssPanel").classList.toggle("hidden", b.dataset.tab !== "css");
+    });
+    $("radius").oninput = updateOutputs;
+    $("spacing").oninput = updateOutputs;
+    $("applyPreset").onclick = async () => {
+      const css = presetCss(selectedPreset, ...Object.values(controls()));
+      await applyCss(css);
+      $("css").value = css;
+      $("status").textContent = presets[selectedPreset].label + " design applied and saved for this page.";
+    };
+    $("undoPreset").onclick = async () => {
       if (!undoStack.length) { $("status").textContent = "Nothing to undo."; return; }
       appliedCss = undoStack.pop();
-      $("css").value = appliedCss;
       ensureStyle().textContent = appliedCss;
+      $("css").value = appliedCss;
       await persist(appliedCss, true);
-      $("status").textContent = "Previous CSS restored.";
+      $("status").textContent = "Previous design restored.";
     };
-    $("reset").onclick = async () => {
+    $("resetPreset").onclick = async () => {
       ensureStyle().textContent = "";
       appliedCss = "";
       $("css").value = "";
@@ -128,29 +213,21 @@
       const all = data[storageKey] || {};
       delete all[pageKey];
       await chrome.storage.local.set({ [storageKey]: all });
-      $("toggle").textContent = "Disable style";
-      $("status").textContent = "Saved style removed for this page.";
+      $("status").textContent = "Saved design removed for this page.";
+    };
+    $("applyCss").onclick = async () => { await applyCss($("css").value); $("status").textContent = "Custom CSS applied and saved."; };
+    $("copy").onclick = async () => {
+      try { await navigator.clipboard.writeText($("css").value); $("status").textContent = "CSS copied."; }
+      catch { $("status").textContent = "Clipboard unavailable. Select and copy the CSS manually."; }
     };
     $("select").onclick = () => {
       selectorActive = !selectorActive;
       $("status").textContent = selectorActive ? "Move over an element, then click to select. Escape cancels." : "Selection cancelled.";
     };
-    $("copy").onclick = async () => {
-      try { await navigator.clipboard.writeText($("css").value); $("status").textContent = "CSS copied."; }
-      catch { $("status").textContent = "Clipboard unavailable. Select and copy the CSS manually."; }
-    };
-    $("toggle").onclick = async () => {
-      const data = await chrome.storage.local.get(storageKey);
-      const saved = data[storageKey]?.[pageKey];
-      const currentlyEnabled = saved?.enabled !== false;
-      const enabled = !currentlyEnabled;
-      ensureStyle().textContent = enabled ? appliedCss : "";
-      await persist(appliedCss, enabled);
-      $("toggle").textContent = enabled ? "Disable style" : "Enable style";
-      $("status").textContent = enabled ? "Saved style enabled." : "Saved style disabled.";
-    };
     $("close").onclick = () => { selectorActive = false; restoreHover(); host.remove(); };
+    $("css").value = appliedCss;
     restoreSavedStyle().then(() => { $("css").value = appliedCss; });
+    updateOutputs();
   }
 
   document.addEventListener("pointerover", event => {
@@ -171,18 +248,16 @@
     const selector = buildSelector(target);
     restoreHover();
     selectorActive = false;
-    const host = document.getElementById(ROOT_ID);
-    const root = host?.shadowRoot;
-    const textarea = root?.getElementById("css");
+    const root = document.getElementById(ROOT_ID)?.shadowRoot;
     const selected = root?.getElementById("selected");
-    const status = root?.getElementById("status");
+    const textarea = root?.getElementById("css");
     if (textarea) {
       const block = selector + " {\n  /* Add your styles here */\n}";
       textarea.value += (textarea.value ? "\n\n" : "") + block;
-      textarea.focus();
     }
     if (selected) selected.textContent = target.tagName.toLowerCase() + (target.id ? "#" + target.id : "") + (target.classList?.length ? "." + [...target.classList].slice(0, 3).join(".") : "") + " · " + selector;
-    if (status) status.textContent = "Element selected. Edit the generated CSS rule and click Apply.";
+    const status = root?.getElementById("status");
+    if (status) status.textContent = "Element selected. Edit its CSS in the CSS tab and click Apply CSS.";
   }, true);
 
   document.addEventListener("keydown", event => {
