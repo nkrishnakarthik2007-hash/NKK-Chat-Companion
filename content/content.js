@@ -49,6 +49,37 @@
     document.getElementById(ROOT_ID)?.shadowRoot?.getElementById("status")?.replaceChildren(document.createTextNode(message));
   }
 
+  function validateCss(css) {
+    if (typeof css !== "string" || !css.trim()) return { ok: false, reason: "CSS is empty." };
+    if (css.length > 100000) return { ok: false, reason: "CSS is too large (maximum 100 KB)." };
+    const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const blocked = [
+      { pattern: /@import\b/i, reason: "@import is blocked." },
+      { pattern: /url\s*\(/i, reason: "url() is blocked to prevent unexpected external resource requests." },
+      { pattern: /expression\s*\(/i, reason: "CSS expression() is not allowed." },
+      { pattern: /-moz-binding\s*:/i, reason: "Legacy executable CSS bindings are not allowed." },
+      { pattern: /(?:^|[;{])\s*behavior\s*:/i, reason: "Legacy behavior properties are not allowed." },
+      { pattern: /javascript\s*:/i, reason: "JavaScript URLs are not allowed." },
+      { pattern: /<\/style/i, reason: "A style-closing tag is not allowed." }
+    ];
+    for (const item of blocked) if (item.pattern.test(stripped)) return { ok: false, reason: item.reason };
+    let depth = 0, quote = "", escaped = false;
+    for (const ch of stripped) {
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === quote) quote = "";
+        continue;
+      }
+      if (ch === '"' || ch === "'") { quote = ch; continue; }
+      if (ch === "{") depth++;
+      if (ch === "}") { depth--; if (depth < 0) return { ok: false, reason: "CSS has an unmatched closing brace." }; }
+    }
+    if (quote) return { ok: false, reason: "CSS contains an unfinished quoted string." };
+    if (depth !== 0) return { ok: false, reason: "CSS has unmatched braces." };
+    return { ok: true, reason: "CSS passed safety checks." };
+  }
+
   async function persist(css, enabled = true) {
     const data = await chrome.storage.local.get(storageKey);
     const all = data[storageKey] || {};
@@ -58,6 +89,8 @@
   }
 
   async function applyCss(css, options = {}) {
+    const check = validateCss(css);
+    if (!check.ok) { setStatus("CSS blocked: " + check.reason); return false; }
     if (options.track !== false && css !== appliedCss) {
       undoStack.push(appliedCss);
       if (undoStack.length > 30) undoStack.shift();
@@ -65,10 +98,11 @@
     appliedCss = css || "";
     ensureStyle().textContent = appliedCss;
     await persist(appliedCss, true);
+    return true;
   }
 
   async function restoreSavedStyle() {
-    const data = await chrome.storage.local.get(storageKey);
+    const data = await chrome.storage.local.get([storageKey, "siteThemeAssignments", "websiteThemes"]);
     const saved = data[storageKey]?.[pageKey];
     if (!saved) {
       const assignedId = data.siteThemeAssignments?.[location.origin];
@@ -327,7 +361,7 @@
 
   chrome.runtime.onMessage.addListener(message => {
     if (message?.type === "NKK_OPEN_DESIGNER") createPanel();
-    if (message?.type === "NKK_APPLY_THEME" && typeof message.css === "string") applyCss(message.css).then(() => setStatus("Theme applied and saved for this page."));
+    if (message?.type === "NKK_APPLY_THEME" && typeof message.css === "string") applyCss(message.css).then(ok => { if (ok) setStatus("Theme applied and saved for this page."); });
     if (message?.type === "NKK_PREVIEW_THEME" && typeof message.css === "string") {
       if (previewTimer) clearTimeout(previewTimer);
       ensureStyle().textContent = message.css;
