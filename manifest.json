@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "NKK Chat Companion",
   "short_name": "NKK Companion",
-  "version": "0.6.0",
-  "description": "A local-first ChatGPT productivity companion with AI-assisted website design prompts and GitHub update checks.",
+  "version": "0.7.0",
+  "description": "A local-first ChatGPT productivity companion with reusable website themes and AI-assisted design.",
   "permissions": [
     "activeTab",
     "storage",
