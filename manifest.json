@@ -2,12 +2,34 @@
   "manifest_version": 3,
   "name": "NKK Chat Companion",
   "short_name": "NKK Companion",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A local-first productivity companion for ChatGPT and the web.",
-  "permissions": ["activeTab", "storage", "tabs", "scripting"],
-  "host_permissions": ["<all_urls>"],
-  "action": { "default_title": "NKK Chat Companion", "default_popup": "popup/popup.html" },
-  "background": { "service_worker": "background.js" },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "NKK Chat Companion",
+    "default_popup": "popup/popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
   "options_page": "dashboard/index.html",
-  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content/content.js"], "run_at": "document_idle" }]
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
