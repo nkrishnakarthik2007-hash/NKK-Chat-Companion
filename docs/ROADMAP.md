@@ -1,7 +1,7 @@
 # NKK Chat Companion — Roadmap
 
 ## Product rules
-- Preserve existing working features and user data.
+- Preserve working features and user data.
 - Store metadata and website styles locally by default.
 - Never claim to bypass ChatGPT subscription, usage or context limits.
 - Never collect ChatGPT credentials or use private endpoints.
@@ -21,17 +21,19 @@
 - Per-site style enable/disable and delete in dashboard.
 - Escape cancels element selection.
 
-## Next
-### 0.3.0 — Chat organization
-- Local chat metadata: folders, tags, bookmarks and notes.
-- Search and filters.
-- Safe, user-confirmed operations only where supported by the visible ChatGPT interface.
+### 0.3.0 — Chat Library
+- Manually saved conversation links with title, folder, tags and notes.
+- Search titles, URLs, tags and notes.
+- Filter by folder and bookmarked status.
+- Add, rename and delete folders.
+- Folder deletion safely moves saved links to General.
+- JSON backup includes chat library and folders.
 
+## Next
 ### 0.4.0 — Website design studio
-- Reusable CSS preset library and page-specific profiles.
+- CSS preset library and page-specific profiles.
 - Visual controls for spacing, typography, colours, borders and layout.
-- Improved selector targeting and style conflict diagnostics.
-- Eenadu e-paper preset that changes surrounding navigation only, preserving newspaper content.
+- Eenadu e-paper preset that modernizes surrounding navigation while preserving newspaper content.
 
 ### 0.5.0 — AI-assisted workflows
 - Prepare context-aware design prompts from selected elements.
