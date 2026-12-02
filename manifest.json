@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "NKK Chat Companion",
   "short_name": "NKK Companion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A local-first productivity companion for ChatGPT and the web.",
   "permissions": ["activeTab", "storage", "tabs", "scripting"],
   "host_permissions": ["<all_urls>"],
