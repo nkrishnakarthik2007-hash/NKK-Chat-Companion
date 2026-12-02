@@ -1,60 +1,44 @@
-# NKK Chat Companion — Product Roadmap
+# NKK Chat Companion — Roadmap
 
-## Product direction
-One local-first browser companion for ChatGPT workflow management and user-controlled website customization. Keep the extension modular so chat tools, website tools and productivity tools can evolve independently.
+## Product rules
+- Preserve existing working features and user data.
+- Store metadata and website styles locally by default.
+- Never claim to bypass ChatGPT subscription, usage or context limits.
+- Never collect ChatGPT credentials or use private endpoints.
+- Keep website edits user-triggered, visible and reversible.
+- On newspaper pages, preserve original Telugu text, photos, illustrations and editorial columns.
 
-## Core product rules
-- Preserve user data and working features between versions.
-- Store project metadata, profiles, bookmarks, labels and website CSS locally by default.
-- Never claim to remove ChatGPT subscription, message, model-context or server-side limits.
-- Do not collect ChatGPT passwords, session tokens or account credentials.
-- Prefer user-visible, user-approved actions over hidden automation.
-- Website customization must not rewrite source newspaper text, photographs or editorial page content unless the user explicitly asks.
+## Completed
+### 0.1.0 — Foundation
+- MV3 extension, popup and dashboard.
+- Website CSS editor, basic element selector and per-page persistence.
+- Projects, instruction profiles, handoffs and JSON backup.
 
-## Milestones
+### 0.2.0 — Website Designer improvements
+- Hover highlight and click-to-select.
+- Selector details and CSS insertion.
+- Undo, reset saved style and clipboard copy.
+- Per-site style enable/disable and delete in dashboard.
+- Escape cancels element selection.
 
-### 0.1.0 — Foundation (created)
-- MV3 extension structure for Chrome and Edge.
-- Popup and local dashboard.
-- Website CSS editor overlay with apply, undo, reset and per-page persistence.
-- Element selector that inserts a CSS selector.
-- Project list, reusable instruction profiles and local handoff briefs.
-- JSON data export/import.
+## Next
+### 0.3.0 — Chat organization
+- Local chat metadata: folders, tags, bookmarks and notes.
+- Search and filters.
+- Safe, user-confirmed operations only where supported by the visible ChatGPT interface.
 
-### 0.2.0 — Chat organization
-- Conversation metadata: folders, tags, bookmarks and notes.
-- Search/filter dashboard.
-- Bulk archive/delete only where the supported ChatGPT UI allows safe actions.
-- Preserve labels and metadata locally; never imply they modify OpenAI server records unless confirmed.
-
-### 0.3.0 — Website Designer
-- Better element picker and selector preview.
-- CSS presets and page-specific profiles.
+### 0.4.0 — Website design studio
+- Reusable CSS preset library and page-specific profiles.
 - Visual controls for spacing, typography, colours, borders and layout.
-- One-click revert and per-site enable/disable.
-- Test on Eenadu e-paper first; preserve newspaper page images, Telugu text and columns.
-
-### 0.4.0 — Productivity dashboard
-- Full dashboard navigation and project cards.
-- Dedicated settings and theme controls.
-- Searchable projects, prompts and handoffs.
-- Backup/restore and import validation.
+- Improved selector targeting and style conflict diagnostics.
+- Eenadu e-paper preset that changes surrounding navigation only, preserving newspaper content.
 
 ### 0.5.0 — AI-assisted workflows
-- User-approved workflow to prepare a design prompt from the selected page/element.
-- Use the user's normal ChatGPT browser session only through visible UI interactions where technically reliable and permitted.
-- Provide manual copy/open-in-ChatGPT fallback.
-- No private endpoint, credential extraction or API billing bypass.
+- Prepare context-aware design prompts from selected elements.
+- User-visible ChatGPT workflow with manual copy/open fallback.
+- No unofficial API-key or subscription bypass.
 
-### 0.6.0 — Release and maintenance
-- Public GitHub release metadata and update notification.
-- Versioned migrations for local storage.
-- Automated lint/manifest validation.
-- Compatibility checks for current Chrome and Edge.
-
-## Immediate next tasks
-1. Add CSS preset library and safe style reset.
-2. Add website list with enable/disable and edit actions.
-3. Improve element selection to show the selected element's tag, classes and selector.
-4. Add folders, tags and bookmarks to the chat metadata module.
-5. Add a test checklist for ChatGPT and Eenadu pages.
+### 0.6.0 — Reliability and releases
+- Data migration and backup validation.
+- Automated manifest and JavaScript checks.
+- GitHub release notifications and update instructions.
